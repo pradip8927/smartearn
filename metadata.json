@@ -1,0 +1,6 @@
+{
+  "name": "Smart Earn",
+  "description": "Play skill-based mini games, complete daily check-ins and verified tasks, manage your INR wallet, and compete on leaderboards in English and Bengali.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

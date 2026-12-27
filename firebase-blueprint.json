@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account, wallet balances in integer paise, streak progress, referral metadata, and private KYC/payout details.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "mobileVerified": { "type": "boolean" },
+        "userCode": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "referredByCode": { "type": "string" },
+        "kycStatus": { "type": "string", "enum": ["PENDING", "SUBMITTED", "VERIFIED", "REJECTED"] },
+        "upiId": { "type": "string" },
+        "upiHolderName": { "type": "string" },
+        "bankHolderName": { "type": "string" },
+        "bankAccountNumber": { "type": "string" },
+        "bankIfsc": { "type": "string" },
+        "aadhaarLast4": { "type": "string" },
+        "aadhaarUploaded": { "type": "boolean" },
+        "panMasked": { "type": "string" },
+        "panUploaded": { "type": "boolean" },
+        "faceCaptured": { "type": "boolean" },
+        "kycRejectionReason": { "type": "string" },
+        "totalEarningsPaise": { "type": "integer" },
+        "availableBalancePaise": { "type": "integer" },
+        "pendingBalancePaise": { "type": "integer" },
+        "withdrawnTotalPaise": { "type": "integer" },
+        "totalGamesPlayed": { "type": "integer" },
+        "todayEarningsPaise": { "type": "integer" },
+        "todayDateKey": { "type": "string" },
+        "checkInStreak": { "type": "integer" },
+        "lastCheckInDate": { "type": "string" },
+        "verifiedPoints": { "type": "integer" },
+        "referralCount": { "type": "integer" },
+        "referralEarningsPaise": { "type": "integer" },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "email", "userCode", "referralCode", "kycStatus", "totalEarningsPaise", "availableBalancePaise", "pendingBalancePaise", "withdrawnTotalPaise", "totalGamesPlayed", "todayEarningsPaise", "todayDateKey", "checkInStreak", "verifiedPoints", "referralCount", "referralEarningsPaise", "blocked", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable wallet ledger entry in integer paise.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["GAME_REWARD", "CHECK_IN", "TASK_REWARD", "REFERRAL_BONUS", "WITHDRAWAL_REQUEST", "WITHDRAWAL_REVERSAL", "ADMIN_ADJUSTMENT"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "amountPaise": { "type": "integer" },
+        "credit": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "PROCESSING", "SUCCESS", "FAILED", "REVERSED"] },
+        "referenceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "type", "title", "amountPaise", "credit", "status", "referenceId", "createdAt"]
+    },
+    "GameSession": {
+      "title": "GameSession",
+      "description": "Verified mini-game play record with basic anti-fraud flagging.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "gameId": { "type": "string" },
+        "score": { "type": "integer" },
+        "level": { "type": "integer" },
+        "durationSec": { "type": "integer" },
+        "rewardPaise": { "type": "integer" },
+        "pointsEarned": { "type": "integer" },
+        "flagged": { "type": "boolean" },
+        "flagReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "gameId", "score", "level", "durationSec", "rewardPaise", "pointsEarned", "flagged", "createdAt"]
+    },
+    "CheckInRecord": {
+      "title": "CheckInRecord",
+      "description": "Daily check-in claim keyed by YYYY-MM-DD dateKey to prevent duplicate claims.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "streakDay": { "type": "integer" },
+        "rewardPaise": { "type": "integer" },
+        "pointsEarned": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "dateKey", "streakDay", "rewardPaise", "pointsEarned", "createdAt"]
+    },
+    "TaskClaim": {
+      "title": "TaskClaim",
+      "description": "User claim for a task keyed by taskId to prevent duplicate submissions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "rewardPaise": { "type": "integer" },
+        "proofText": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "taskId", "taskTitle", "rewardPaise", "status", "createdAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app notification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["DAILY", "GAME", "REFERRAL", "WITHDRAWAL", "ANNOUNCEMENT"] },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "body", "category", "readFlag", "createdAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Referral history record under the user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "referredCode": { "type": "string" },
+        "referredName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED", "FLAGGED"] },
+        "rewardPaise": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "referredCode", "referredName", "status", "rewardPaise", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Top-level withdrawal request for UPI or Bank Transfer awaiting payout provider/admin confirmation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "amountPaise": { "type": "integer" },
+        "method": { "type": "string", "enum": ["UPI", "BANK"] },
+        "upiId": { "type": "string" },
+        "accountHolderName": { "type": "string" },
+        "bankAccountNumber": { "type": "string" },
+        "bankIfsc": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "PROCESSING", "SUCCESS", "FAILED", "REVERSED"] },
+        "providerMode": { "type": "string" },
+        "providerRefId": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "userDisplayName", "amountPaise", "method", "accountHolderName", "status", "providerMode", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Publicly visible non-PII leaderboard score entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "dailyPoints": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "monthlyPoints": { "type": "integer" },
+        "allTimePoints": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "dailyPoints", "weeklyPoints", "monthlyPoints", "allTimePoints", "updatedAt"]
+    },
+    "TaskDefinition": {
+      "title": "TaskDefinition",
+      "description": "Admin-managed legitimate task offer.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleBn": { "type": "string" },
+        "description": { "type": "string" },
+        "descriptionBn": { "type": "string" },
+        "category": { "type": "string", "enum": ["SPONSORED", "ENGAGEMENT", "PARTNER", "CAMPAIGN"] },
+        "rewardPaise": { "type": "integer" },
+        "deadlineLabel": { "type": "string" },
+        "verificationHint": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "description", "category", "rewardPaise", "deadlineLabel", "active", "createdAt", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application settings managed by admin.",
+      "type": "object",
+      "properties": {
+        "minWithdrawalPaise": { "type": "integer" },
+        "maxWithdrawalPaise": { "type": "integer" },
+        "dailyWithdrawalLimitPaise": { "type": "integer" },
+        "referralRewardPaise": { "type": "integer" },
+        "maintenanceMode": { "type": "boolean" },
+        "payoutMode": { "type": "string", "enum": ["MANUAL", "AUTO_SANDBOX"] },
+        "disabledGames": { "type": "array" },
+        "gameRewardMultiplier": { "type": "integer" },
+        "announcement": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["minWithdrawalPaise", "maxWithdrawalPaise", "dailyWithdrawalLimitPaise", "referralRewardPaise", "maintenanceMode", "payoutMode", "disabledGames", "gameRewardMultiplier", "announcement", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Admin audit trail for adjustments and payout actions.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Clients must submit FieldValue.serverTimestamp()" }
+      },
+      "required": ["adminUid", "action", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account, balances, and payout details."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "User immutable wallet ledger."
+    },
+    "/users/{userId}/gameSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GameSession" },
+      "description": "Mini-game session scores and anti-fraud metadata."
+    },
+    "/users/{userId}/checkIns/{dateKey}": {
+      "schema": { "$ref": "#/entities/CheckInRecord" },
+      "description": "Daily check-in records keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/taskClaims/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskClaim" },
+      "description": "Task submission records keyed by taskId."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Per-user in-app notifications."
+    },
+    "/users/{userId}/referrals/{refId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "Per-user referral records."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Top-level withdrawal requests scoped to owner or admin."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard entries."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskDefinition" },
+      "description": "Admin-managed verified task catalog."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global application settings (doc ID: global)."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin audit trail logs."
+    }
+  }
+}
